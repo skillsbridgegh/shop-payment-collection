@@ -22,9 +22,9 @@
         <legend>Network</legend>
         <div class="networks">
             @foreach (\App\Models\Subscription::CHANNELS as $value => $label)
-            <label class="network" style="--dot: {{ $value === 'mtn_gh_rec' ? '#ffcb05; --tick: #13294b' : '#e60000; --tick: #fff' }}">
+            <label class="network">
                 <input type="radio" name="channel" value="{{ $value }}" required @checked(old('channel') === $value)>
-                <span>{{ $label }}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg></span>
+                <span><img @class(['mtn' => $value === 'mtn_gh_rec']) src="{{ asset($value === 'mtn_gh_rec' ? 'img/mtn.svg' : 'img/telecel.png') }}" width="32" height="32" alt="">{{ $label }}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg></span>
             </label>
             @endforeach
         </div>
