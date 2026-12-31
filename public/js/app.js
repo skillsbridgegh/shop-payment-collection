@@ -23,6 +23,24 @@
     });
   });
 
+  // On a phone the chosen tab can be off the right edge.
+  var tab = document.querySelector('.tabs [aria-current]');
+  if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - tab.parentNode.offsetLeft - 20;
+
+  // The From and To boxes only matter for "Choose dates".
+  var period = document.getElementById('period');
+  if (period) {
+    var showDates = function () {
+      document.querySelectorAll('[data-dates]').forEach(function (label) {
+        label.hidden = period.value !== 'dates';
+        label.querySelector('input').disabled = label.hidden;
+      });
+    };
+    period.addEventListener('change', showDates);
+    window.addEventListener('pageshow', showDates);
+    showDates();
+  }
+
   // Waiting for the payment: check until Hubtel's result arrives.
   var waiting = document.querySelector('[data-poll]');
   if (waiting) {

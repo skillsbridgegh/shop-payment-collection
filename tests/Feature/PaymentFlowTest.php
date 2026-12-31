@@ -214,4 +214,53 @@ class PaymentFlowTest extends TestCase
             ->post("/admin/subscriptions/{$s->uuid}/cancel")->assertSessionHas('error');
         $this->assertSame('active', $s->refresh()->status);
     }
+
+    public function test_admin_filters_by_date_and_exports_the_same_list(): void
+    {
+        $this->travelTo('2026-12-31 10:00:00');
+        $this->get('/admin/export')->assertRedirect('/admin/login');
+        $this->withSession(['admin' => hash('sha256', 'letmein')]);
+
+        foreach (['Late Nov Shop' => '2026-11-30 23:59:59', 'Early Dec Shop' => '2026-12-01 00:00:00', 'Today Shop' => '2026-12-31 00:00:00'] as $shop => $date) {
+            $s = $this->subscription(['shop_name' => $shop, 'invoice_id' => $shop, 'status' => 'active', 'paid_until' => '2027-01-31', 'created_at' => $date]);
+            $s->payments()->create(['transaction_id' => $shop, 'amount' => 150, 'status' => 'success', 'payload' => [], 'created_at' => $date]);
+            $s->payments()->create(['transaction_id' => "{$shop} failed", 'amount' => 150, 'status' => 'failed', 'payload' => [], 'created_at' => $date]);
+        }
+
+        $cases = [
+            '' => [['Today Shop', 'Early Dec Shop', 'Late Nov Shop'], '300.00'],
+            'period=today' => [['Today Shop'], '150.00'],
+            'period=yesterday' => [[], '0.00'],
+            'period=2026-12' => [['Today Shop', 'Early Dec Shop'], '300.00'],
+            'period=2026-11' => [['Late Nov Shop'], '150.00'],
+            'period=dates&from=2026-11-30&to=2026-12-01' => [['Early Dec Shop', 'Late Nov Shop'], '300.00'],
+            'period=dates&from=2026-12-01&to=2026-11-30' => [['Early Dec Shop', 'Late Nov Shop'], '300.00'],
+            'period=dates&from=2026-12-02' => [['Today Shop'], '150.00'],
+            'period=dates&to=2026-11-30' => [['Late Nov Shop'], '150.00'],
+            'period=dates&from=2026-02-31&to=junk' => [['Today Shop', 'Early Dec Shop', 'Late Nov Shop'], '300.00'],
+            'period=2026-12&q=early' => [['Early Dec Shop'], '300.00'],
+            'show=ended&period=2026-12' => [[], '300.00'],
+        ];
+
+        foreach ($cases as $query => [$shops, $collected]) {
+            $page = $this->get("/admin?{$query}")->assertOk()->assertSee("GHS {$collected}</strong>", false);
+            $this->assertSame($shops, $page->viewData('subscriptions')->pluck('shop_name')->all(), $query);
+            $rows = array_slice(explode("\n", trim($this->get("/admin/export?{$query}")->assertOk()->streamedContent())), 1);
+            $this->assertSame($shops, array_map(fn ($row) => str_getcsv($row, escape: '')[0], $rows), $query);
+        }
+
+        $this->get('/admin')->assertSee('GHS 150.00<small>a month', false);
+    }
+
+    public function test_export_shows_totals_and_defuses_formulas(): void
+    {
+        $s = $this->subscription(['shop_name' => '=HYPERLINK("http://x","Kofi, Sons")', 'status' => 'active', 'paid_until' => now()->addMonth()]);
+        $s->payments()->create(['transaction_id' => 'a', 'amount' => 150, 'status' => 'success', 'payload' => []]);
+        $s->payments()->create(['transaction_id' => 'b', 'amount' => 150, 'status' => 'success', 'payload' => []]);
+
+        $csv = $this->withSession(['admin' => hash('sha256', 'letmein')])->get('/admin/export')->assertDownload()->streamedContent();
+        $row = str_getcsv(explode("\n", $csv)[1], escape: '');
+        $this->assertSame("'=HYPERLINK(\"http://x\",\"Kofi, Sons\")", $row[0]);
+        $this->assertSame(['024 123 4567', '024 123 4567', 'MTN MoMo', 'Active', '150.00', '300.00'], array_slice($row, 2, 6));
+    }
 }

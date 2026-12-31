@@ -7,7 +7,7 @@ Subscription payment page for shops. A shop pays GHS 150 a month by MoMo through
 3. Hubtel calls our callback URL. Only that makes the subscription active.
 4. Hubtel charges the shop every month and calls the same URL each time.
 
-The list of subscribers is at `/admin`.
+The list of subscribers is at `/admin`. Filter it by status, sign-up date or search, then export the result to Excel (CSV).
 
 ## Before going live
 

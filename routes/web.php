@@ -18,6 +18,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     Route::middleware(AdminOnly::class)->group(function () {
         Route::get('/', [AdminController::class, 'index'])->name('index');
+        Route::get('export', [AdminController::class, 'export'])->name('export');
         Route::post('logout', [AdminController::class, 'logout'])->name('logout');
         Route::post('subscriptions/{subscription}/cancel', [AdminController::class, 'cancel'])->name('cancel');
     });
