@@ -70,7 +70,7 @@ class SubscribeController extends Controller
 
         if ($response['code'] !== Hubtel::PENDING || empty($response['data']['recurringInvoiceId'])) {
             return back()->withInput()->with('error', $response['code'] === Hubtel::INVALID
-                ? 'Hubtel did not accept these details. Check that the MoMo number and network match.'
+                ? 'The payment service did not accept this request. You have not been charged. Check your details and try again.'
                 : 'We could not reach the payment service. You have not been charged. Please try again.');
         }
 

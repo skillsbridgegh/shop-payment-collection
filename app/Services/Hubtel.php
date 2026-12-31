@@ -34,7 +34,8 @@ class Hubtel
     public function createInvoice(string $momoNumber, string $channel, string $name, string $shopName, float $amount, string $callbackToken): array
     {
         return $this->send('post', config('hubtel.pos_sales_id').'/create-invoice', [
-            'orderDate' => now()->format('Y-m-d\TH:i:s'),
+            // Hubtel refuses an orderDate that is not in the future when the request arrives.
+            'orderDate' => now()->addMinutes(10)->format('Y-m-d\TH:i:s'),
             'invoiceEndDate' => now()->addYears(5)->format('Y-m-d\TH:i:s'),
             'description' => config('app.name')." - monthly payment for {$shopName}",
             'startTime' => '08:00',

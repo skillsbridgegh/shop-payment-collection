@@ -66,7 +66,7 @@ class PaymentFlowTest extends TestCase
         $response->assertRedirect("/s/{$subscription->uuid}");
         Http::assertSent(fn ($r) => $r->url() === 'https://hubtel.test/api/proxy/11684/create-invoice'
             && $r['customerMobileNumber'] === '233241234567' && $r['recurringAmount'] == 150 && $r['initialAmount'] == 150
-            && $r['paymentInterval'] === 'MONTHLY' && preg_match('#^https://pay\.test/api/hubtel/callback/\w{40}$#', $r['callbackUrl'])
+            && now()->lt($r['orderDate']) && $r['paymentInterval'] === 'MONTHLY' && preg_match('#^https://pay\.test/api/hubtel/callback/\w{40}$#', $r['callbackUrl'])
             && $r->hasHeader('Authorization', 'Basic '.base64_encode('id:key')));
 
         $this->get("/s/{$subscription->uuid}")->assertSee('OQDM');
