@@ -199,11 +199,25 @@ td small { display: block; font-size: .875rem; color: var(--ink-soft); }
 .link.danger { color: var(--red); padding: 0; }
 .empty { padding: 3.5rem 1rem; text-align: center; color: var(--ink-soft); }
 .empty strong { display: block; color: var(--ink); font-size: 1.125rem; font-weight: 600; }
+.modal { width: min(27rem, calc(100% - 2.5rem)); margin: auto; padding: 0; border: 0; border-radius: .75rem; color: var(--ink); box-shadow: 0 24px 48px -12px oklch(12% .05 260 / .5); }
+.modal::backdrop { background: oklch(23% .066 260 / .6); }
+.modal h2 { padding: 1.5rem 1.5rem 0; font: 800 1.25rem/1.3 var(--head); letter-spacing: -.01em; color: var(--navy); overflow-wrap: anywhere; text-wrap: balance; }
+.modal p { padding: .5rem 1.5rem 0; color: var(--ink-soft); text-wrap: pretty; }
+.modal-actions { display: flex; gap: .75rem; padding: 1.5rem; }
+.modal .btn { flex: 1; min-height: 3rem; margin: 0; padding: .5rem .75rem; font-size: 1rem; white-space: nowrap; }
+.modal[open] { animation: rise .25s var(--ease); }
+.btn.danger, .btn.danger[disabled] { background: var(--red); }
+.btn.danger:hover { background: oklch(43% .17 27); }
+@keyframes rise { from { transform: translateY(.75rem); } }
 .pager { display: flex; justify-content: space-between; margin-top: 1.25rem; }
 .login { max-width: 24rem; margin: 0 auto; padding: 18vh 1.25rem 2rem; }
 .login .brand { color: var(--navy); margin-bottom: 2rem; }
 .login .brand i { background: var(--navy); color: var(--on-navy); }
 .login .brand b { color: var(--orange-deep); }
+@media (max-width: 26rem) {
+  .modal-actions { flex-direction: column-reverse; }
+  .modal .btn { flex: none; }
+}
 @media (max-width: 46rem) {
   .filters { display: grid; grid-template-columns: 1fr 1fr; }
   .filters label { min-width: 0; }
@@ -220,5 +234,5 @@ td small { display: block; font-size: .875rem; color: var(--ink-soft); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; }
-  .is-paid .sign-wrap, .is-paid .plate { animation: none; }
+  .modal[open], .is-paid .sign-wrap, .is-paid .plate { animation: none; }
 }

@@ -17,11 +17,32 @@
     });
   });
 
-  document.querySelectorAll('form[data-confirm]').forEach(function (form) {
-    form.addEventListener('submit', function (event) {
-      if (!window.confirm(form.dataset.confirm)) event.preventDefault();
+  // Ask before cancelling a shop.
+  var modal = document.getElementById('cancel-modal');
+  if (modal) {
+    var chosen = null;
+    var yes = modal.querySelector('[data-yes]');
+    document.querySelectorAll('form[data-cancel]').forEach(function (form) {
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        chosen = form;
+        modal.querySelector('h2 span').textContent = form.dataset.cancel;
+        modal.showModal();
+      });
     });
-  });
+    yes.addEventListener('click', function () {
+      yes.dataset.label = yes.textContent;
+      yes.textContent = 'Cancelling';
+      yes.disabled = true;
+      chosen.submit(); // does not fire the submit event again
+    });
+    modal.querySelector('[data-close]').addEventListener('click', function () { if (!yes.disabled) modal.close(); });
+    // A click on the modal element itself is a click on the backdrop.
+    modal.addEventListener('click', function (event) { if (event.target === modal && !yes.disabled) modal.close(); });
+    // Once the request is sent, closing would wrongly suggest it was stopped.
+    modal.addEventListener('cancel', function (event) { if (yes.disabled) event.preventDefault(); });
+    window.addEventListener('pageshow', function (event) { if (event.persisted) modal.close(); });
+  }
 
   // On a phone the chosen tab can be off the right edge.
   var tab = document.querySelector('.tabs [aria-current]');

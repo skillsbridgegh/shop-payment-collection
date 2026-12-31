@@ -68,7 +68,7 @@
             <td class="nowrap">{{ Subscription::localNumber($subscription->momo_number) }}<small>{{ Subscription::CHANNELS[$subscription->channel] }}</small></td>
             <td class="nowrap" data-label="Paid until">{{ $subscription->paid_until?->format('j M Y') ?? 'Not paid' }}</td>
             <td class="nowrap" data-label="Signed up">{{ $subscription->created_at->format('j M Y') }}</td>
-            <td>@if ($subscription->canBeCancelled())<form method="post" action="{{ route('admin.cancel', $subscription) }}" data-confirm="Cancel {{ $subscription->shop_name }}? Hubtel will stop charging this shop.">@csrf<button class="link danger">Cancel</button></form>@endif</td>
+            <td>@if ($subscription->canBeCancelled())<form method="post" action="{{ route('admin.cancel', $subscription) }}" data-cancel="{{ $subscription->shop_name }}">@csrf<button class="link danger">Cancel</button></form>@endif</td>
         </tr>
         @endforeach
         </tbody>
@@ -81,4 +81,12 @@
     @endif
     @endif
 </main>
+<dialog class="modal" id="cancel-modal" aria-labelledby="cancel-title" aria-describedby="cancel-text">
+    <h2 id="cancel-title">Cancel <span></span>?</h2>
+    <p id="cancel-text">Hubtel will stop the monthly charge. To pay again, the shop will have to subscribe again.</p>
+    <div class="modal-actions">
+        <button type="button" class="btn quiet" data-close autofocus>Keep subscription</button>
+        <button type="button" class="btn danger" data-yes>Cancel subscription</button>
+    </div>
+</dialog>
 @endsection
